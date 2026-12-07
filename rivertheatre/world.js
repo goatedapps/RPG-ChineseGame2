@@ -1,5 +1,5 @@
 import { createHintPortal } from '../shared/hint-portal.js';
-import { art, objects } from './story.js';
+import { art, objects } from './story.js?v=anchored-props';
 
 export const start = { x: 0, z: 4.7, pitch: -.12 };
 export const checkpoints = [
@@ -105,6 +105,8 @@ export function buildTheatre(THREE, spawn = start) {
   arch(-6.9, red);
   arch(-20, wood, 3.3);
   arch(-33.65, stone, 3.9);
+  for (const x of [-2.6, 2.6]) solid(.17, 3.25, .17, x, 1.625, -1.48, red);
+  box(5.42, .66, .22, 0, 3.05, -1.42, red);
   function sign(text, x, y, z) {
     const canvas = document.createElement('canvas');
     canvas.width = 384;
@@ -134,7 +136,12 @@ export function buildTheatre(THREE, spawn = start) {
   // Dock crates and stage banners.
   solid(1.45, .9, .9, .3, .45, 2.18, wood);
   solid(1.65, .9, .8, -1.8, .45, -3.9, wood);
-  for (const x of [-3.35, 3.4]) box(.75, 1.35, .08, x, 2.65, -5.7, banner);
+  box(.44, .66, .06, objects.crew.x, 1.23, objects.crew.z - .055, red);
+  for (const x of [-3.35, 3.4]) {
+    solid(.13, 3.35, .13, x, 1.675, -5.8, red);
+    box(.75, 1.35, .08, x, 2.65, -5.7, banner);
+    box(.83, .06, .13, x, 3.32, -5.73, gold);
+  }
   // Workshop has its own orange canopy, narrow service openings and stored props.
   for (const z of [-9, -13, -17.7]) {
     solid(.3, 3.65, .3, -4.4, 1.825, z, red);
@@ -162,6 +169,14 @@ export function buildTheatre(THREE, spawn = start) {
       box(.6, .39, .07, 4.03, 2.63, z, banner);
     }
   }
+  const flag = objects.flag;
+  const flagPoleX = flag.x + flag.height * flag.aspect * (.064 - .5);
+  const poleHeight = flag.y + .1;
+  solid(.31, .14, .32, flagPoleX, .07, flag.z - .03, wood);
+  box(.072, poleHeight, .072, flagPoleX, poleHeight / 2, flag.z - .03, red);
+  box(.104, .065, .104, flagPoleX, flag.y + .04, flag.z - .03, gold);
+  const winch = objects.winch;
+  solid(1.64, .16, .94, winch.x, .08, winch.z - .06, red);
   for (const x of [-4.8, -4.2, 5.1]) {
     for (const [i, z] of [-9,-21,-34,-49].entries()) {
       const pillar = box(1.3 + (i % 2), 5 + i, 2.6, x, 1.65, z, rock);
@@ -182,18 +197,35 @@ export function buildTheatre(THREE, spawn = start) {
   box(5.4, .46, 2.85, 0, -.1, 0, red, theatre);
   box(5.65, .15, 3.03, 0, .18, 0, gold, theatre);
   const stage = image('barge', 0, .12, 0, 2.75, 1.52, theatre);
-  const cast = image('cast', .8, .3, .34, 1.13, 1.38, theatre);
+  const cast = image('cast', .8, .25, .34, 1.13, 1.38, theatre);
   const tiger = image('tiger', -2.35, -.19, .69, 1.47, 1.67, theatre);
   const line = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, 1, 8), gold);
   line.visible = false;
   scene.add(line);
-  const reel = new THREE.Vector3(2.55, 1.05, -47);
+  const reel = new THREE.Vector3(winch.x - .17, winch.y + winch.height * .57, winch.z + .045);
   const stageRope = new THREE.Vector3();
   const upright = new THREE.Vector3(0, 1, 0);
 
+  const shadowCanvas = document.createElement('canvas');
+  shadowCanvas.width = shadowCanvas.height = 32;
+  const brush = shadowCanvas.getContext('2d');
+  const falloff = brush.createRadialGradient(16, 16, 2, 16, 16, 16);
+  falloff.addColorStop(0, '#25140caf');
+  falloff.addColorStop(1, '#25140c00');
+  brush.fillStyle = falloff;
+  brush.fillRect(0, 0, 32, 32);
+  const shadowInk = new THREE.MeshBasicMaterial({
+    map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false,
+  });
   const targets = new Map(Object.entries(objects).map(([id, data]) => {
-    const object = image(data.image, data.x, data.y, data.z, data.height,
-      { radio: .59, crew: .72, rope: 1.48, tower: 1.12, flag: .88, winch: 1.34 }[id]);
+    const object = image(data.image, data.x, data.y, data.z, data.height, data.aspect);
+    if (id !== 'flag' && id !== 'crew') {
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(data.height * data.aspect, .36), shadowInk);
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.set(0, -data.height / 2 + .014, 0);
+      shadow.userData.nonOccluding = true;
+      object.add(shadow);
+    }
     return [id, { object, label: data.label }];
   }));
   const gates = [-8.2, -21.1, -34].map((z, index) => ({

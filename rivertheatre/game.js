@@ -14,9 +14,9 @@ import { markLessonComplete } from '../shared/lesson-progress.js';
 import { createHelperPlayback } from '../shared/helper-playback.js';
 import { playLessonComic } from '../shared/comic.js?v=comic-score';
 import { createRadio } from './radio.js';
-import { rescueActivity } from './activities.js';
-import { art, chapters, ending, objects, opening, title, tutorial } from './story.js';
-import { buildTheatre, checkpoints, start } from './world.js';
+import { rescueActivity } from './activities.js?v=workshop-crates';
+import { art, chapters, ending, objects, opening, title, tutorial } from './story.js?v=anchored-props';
+import { buildTheatre, checkpoints, start } from './world.js?v=anchored-props';
 import { recordedGuides, storyRecordingFor } from './recordings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -548,7 +548,7 @@ document.addEventListener('keydown', (event) => {
   }
   cueRead();
 });
-bindButtonAudio(play, (control) => (control.id === 'interact' && objective() === 'radio') || control.classList.contains('take-rope'));
+bindButtonAudio(play, (control) => (control.id === 'interact' && objective() === 'radio') || control.matches('.take-rope, .workshop-crate'));
 document.addEventListener('pointerup', () => cueRead(), { passive: true });
 
 async function initialise() {

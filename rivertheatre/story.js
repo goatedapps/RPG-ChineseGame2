@@ -17,12 +17,12 @@ export const tutorial = [
 ];
 
 export const objects = {
-  radio: { label: '拿起对讲机', image: 'radio', x: .3, z: 2.4, y: .94, height: .38 },
-  crew: { label: '查看后台名单', image: 'roster', x: -1.8, z: -3.6, y: 1.12, height: .76 },
-  rope: { label: '查看救援绳', image: 'rope', x: 1.75, z: -14.7, y: .64, height: .65 },
-  tower: { label: '使用回声塔的望远镜', image: 'scope', x: 1.5, z: -27, y: .93, height: 1.05 },
-  flag: { label: '看姑妈打旗语', image: 'flag', x: 2.55, z: -39.7, y: 1.28, height: .81 },
-  winch: { label: '查看救援绞盘', image: 'winch', x: 2.55, z: -47, y: .55, height: 1.1 },
+  radio: { label: '拿起对讲机', image: 'radio', x: .3, z: 2.24, y: .897, height: .38, aspect: 249 / 474 },
+  crew: { label: '查看后台名单', image: 'roster', x: -1.8, z: -3.66, y: .895, height: .76, aspect: 338 / 474 },
+  rope: { label: '查看救援绳', image: 'rope', x: 1.75, z: -14.85, y: .625, height: .52, aspect: 467 / 226 },
+  tower: { label: '使用回声塔的望远镜', image: 'scope', x: 1.5, z: -27.12, y: .875, height: 1.05, aspect: 452 / 389 },
+  flag: { label: '看姑妈打旗语', image: 'flag', x: 2.55, z: -39.7, y: 1.28, height: .81, aspect: 360 / 441 },
+  winch: { label: '查看救援绞盘', image: 'winch', x: 2.55, z: -47, y: .155, height: 1.1, aspect: 478 / 355 },
 };
 
 export const chapters = [

@@ -83,10 +83,45 @@
 .rescue-key[aria-pressed="true"], .rescue-key:enabled:hover { background: #ffe1a1; color: #302216; }
 .rescue-roster .rescue-key { background: #384c39; }
 .rescue-roster .rescue-key:disabled { color: #c4efd4; opacity: 1; }
-.rope-stack { grid-template-columns: 1fr 1fr; }
-.rope-stack .crate { min-height: 4rem; background: #8d5d35 url('art/wood.webp') center / cover; text-shadow: 0 2px 5px #000; }
-.rope-stack .crate-cleared { opacity: .23; }
-.rope-stack .take-rope { grid-column: 1 / -1; background: #ddaf69; color: #241b10; }
+.workshop-puzzle {
+  --workshop-pad: clamp(.65rem, 2vw, 1rem);
+  width: min(38rem, 100%, calc(94dvh + 2 * var(--workshop-pad))); padding: var(--workshop-pad);
+}
+.workshop-puzzle h2 { font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.2; }
+.workshop-board {
+  position: relative; isolation: isolate; overflow: hidden; width: 100%; aspect-ratio: 1.52; max-height: 62dvh;
+  border: 1px solid #9e7148; border-radius: .5rem;
+  background: linear-gradient(#24190fdc, #321d1070 68%, #211711cf), url('art/wood.webp') center / cover;
+  box-shadow: inset 0 0 2.1rem #1b120ca6; user-select: none;
+}
+.workshop-drop-bay {
+  position: absolute; inset: 18% 4% 13% 68%; display: grid; place-items: end center;
+  padding: 0 .25rem .3rem; border: 2px dashed #f5cb84bd; border-radius: .4rem;
+  color: #ffda9d; background: #171910a8; font-size: clamp(.72rem, 2.6vw, 1rem); text-align: center;
+}
+.workshop-drop-bay.workshop-over { border-style: solid; border-color: #ffe2a7; background: #917040ad; }
+.workshop-crate, .workshop-rope {
+  position: absolute; transform: translate(-50%, -50%); padding: 0; border: 0;
+  background: transparent; box-shadow: none; border-radius: .35rem;
+}
+.workshop-crate {
+  width: 24%; height: 37%; cursor: grab; touch-action: none; -webkit-user-select: none;
+}
+.workshop-crate::before {
+  content: ''; position: absolute; inset: 61% 8% 3%;
+  background: radial-gradient(ellipse at center, #170d078e, transparent 70%); pointer-events: none;
+}
+.workshop-crate img, .workshop-rope img {
+  display: block; position: relative; width: 100%; height: 100%; object-fit: contain; pointer-events: none;
+}
+.workshop-crate[aria-pressed="true"] { z-index: 3; cursor: grabbing; }
+.workshop-crate[aria-pressed="true"] img { filter: drop-shadow(0 .45rem .34rem #080603aa); }
+.workshop-crate.workshop-parked { z-index: 1; opacity: 1; cursor: default; pointer-events: none; }
+.workshop-rope {
+  z-index: 2; left: 36%; top: 47%; width: 31%; height: 32%; cursor: pointer;
+  filter: drop-shadow(0 .2rem .34rem #f8b75bc2);
+}
+.workshop-rope:focus-visible, .workshop-crate:focus-visible { outline: 2px solid #ffdc97; outline-offset: .12rem; }
 .telescope-view { height: min(31dvh, 14rem); background-position: center; background-size: cover; border-radius: 35% / 49%; border: 5px solid #8c6a3f; filter: blur(var(--lens-blur, 8px)); }
 .brass-wheel {
   justify-self: center; width: 5.2rem; min-height: 5.2rem; border-radius: 50%; border: .34rem ridge #bf8d48;

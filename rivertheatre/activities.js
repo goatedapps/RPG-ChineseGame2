@@ -1,4 +1,5 @@
 import { art } from './story.js';
+import { mountCratePuzzle } from './crates.js';
 
 function element(tag, cls, text) {
   const node = document.createElement(tag);
@@ -58,26 +59,9 @@ export function rescueActivity(task, play, complete, progress) {
     roster.append(...roles);
     visual.append(list, roster, note);
   } else if (task.id === 'rope') {
-    hint.textContent = '搬开一双画着胖熊的箱子。';
-    visual.classList.add('rope-stack');
-    let cleared = 0;
-    const cards = ['胖熊', '瘦猴', '胖熊', '木鞋'];
-    for (const label of cards) {
-      const crate = key(label, () => {
-        if (label !== '胖熊') { play('wrong'); readout.textContent = '这箱不挡路。再找找。'; return; }
-        crate.disabled = true;
-        crate.classList.add('crate-cleared');
-        play('seal');
-        if (++cleared === 2) {
-          const rope = key('拿起救援绳', () => { play('pickup'); complete(); });
-          rope.classList.add('take-rope');
-          visual.append(rope);
-          rope.focus();
-          readout.textContent = '';
-        } else readout.textContent = '还剩一个胖熊箱。';
-      }, 'rescue-key crate');
-      visual.append(crate);
-    }
+    root.classList.add('workshop-puzzle');
+    hint.textContent = '把画着胖熊的两个箱子拖到右边。';
+    dispose = mountCratePuzzle(visual, readout, play, complete);
   } else if (task.id === 'tower') {
     hint.textContent = '转动望远镜的黄铜旋钮，对准水上的剧场。';
     const view = element('div', 'telescope-view');
