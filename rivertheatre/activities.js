@@ -1,4 +1,4 @@
-import { art } from './story.js';
+import { art, winchRig } from './story.js?v=winch-crank';
 import { mountCratePuzzle } from './crates.js';
 
 function element(tag, cls, text) {
@@ -107,44 +107,80 @@ export function rescueActivity(task, play, complete, progress) {
   } else {
     hint.textContent = '先退到线后。等发条虎用力时转动绞盘。';
     const winch = element('div', 'rescue-winch');
+    winch.style.setProperty('--winch-axle-x', winchRig.axleX * 100 + '%');
+    winch.style.setProperty('--winch-axle-y', winchRig.axleY * 100 + '%');
+    winch.style.setProperty('--winch-diameter', winchRig.diameter * 100 + '%');
+    winch.style.setProperty('--winch-projection', winchRig.projection);
     const image = element('img', 'rescue-winch-image');
-    image.src = art('winch');
+    image.src = art('winch-frame');
     image.alt = '';
+    const crank = element('img', 'rescue-winch-crank');
+    crank.src = art('winch-crank');
+    crank.alt = '';
     const position = key('往后退两步', () => {
       position.hidden = true;
-      wheel.hidden = false;
+      wheel.disabled = false;
       wheel.focus();
       readout.textContent = '绞盘亮起时，转动它。';
       started = performance.now();
       frame = requestAnimationFrame(tick);
     });
     const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+    const travel = { strokes: 0 };
     let started;
     let frame;
-    let turns = 0;
-    let beat = 0;
+    let tween;
+    let pulling = false;
+    let strokes = 0;
+    function showCrank() {
+      crank.style.transform = 'rotate(' + travel.strokes * winchRig.turnsPerStroke + 'turn)';
+      progress(travel.strokes / winchRig.strokes);
+    }
+    function finishStroke() {
+      pulling = false;
+      tween = undefined;
+      wheel.removeAttribute('aria-busy');
+      started = performance.now();
+      readout.textContent = '剧场正在向河湾靠过来。' + strokes + ' / ' + winchRig.strokes;
+      if (strokes === winchRig.strokes) {
+        play('finish');
+        complete();
+      }
+    }
     const wheel = key('', () => {
-      if (!quiet.matches && (beat < .36 || beat > .72)) {
+      if (pulling || strokes === winchRig.strokes) return;
+      if (!quiet.matches && !wheel.classList.contains('golden')) {
         play('wrong');
         readout.textContent = '等绞盘亮起来，再转一次。';
         return;
       }
-      progress(++turns / 4);
+      ++strokes;
+      pulling = true;
+      wheel.classList.remove('golden');
+      wheel.setAttribute('aria-busy', 'true');
       play('lever');
-      started = performance.now();
-      beat = 0;
-      wheel.style.setProperty('--turn', turns * 90 + 'deg');
-      readout.textContent = '剧场正在向河湾靠过来。' + turns + ' / 4';
-      if (turns === 4) { play('finish'); complete(); }
+      if (quiet.matches || !window.gsap) {
+        travel.strokes = strokes;
+        showCrank();
+        finishStroke();
+      } else {
+        tween = window.gsap.to(travel, {
+          strokes, duration: .72, ease: 'power2.inOut', onUpdate: showCrank, onComplete: finishStroke,
+        });
+      }
     }, 'rescue-winch-control');
     wheel.setAttribute('aria-label', '转动绞盘');
-    wheel.hidden = true;
+    wheel.disabled = true;
+    wheel.append(crank);
     function tick(now) {
-      beat = ((now - started) / 1700) % 1;
-      wheel.classList.toggle('golden', quiet.matches || (beat >= .36 && beat <= .72));
+      const beat = ((now - started) / 1700) % 1;
+      wheel.classList.toggle('golden', !pulling && (quiet.matches || (beat >= .36 && beat <= .72)));
       frame = requestAnimationFrame(tick);
     }
-    dispose = () => cancelAnimationFrame(frame);
+    dispose = () => {
+      cancelAnimationFrame(frame);
+      tween?.kill();
+    };
     winch.append(image, wheel);
     visual.append(winch, position);
   }

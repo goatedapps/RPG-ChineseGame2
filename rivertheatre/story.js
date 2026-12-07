@@ -1,5 +1,9 @@
 export const art = (name) => new URL('./art/' + name + '.webp', import.meta.url).href;
 export const title = '追上漂走的剧场';
+export const winchRig = {
+  axleX: 352 / 520, axleY: 176 / 386, diameter: 320 / 520, projection: .72,
+  turnsPerStroke: .75, strokes: 4,
+};
 const board = (image, alt, caption) => ({ image: art(image), alt, caption });
 export const opening = [
   board('opening-dock', '姑妈和孩子们在水上剧场挥手。剧场漂离码头。', '姑妈还在船上！剧场怎么漂走了？'),
@@ -22,7 +26,7 @@ export const objects = {
   rope: { label: '查看救援绳', image: 'rope', x: 1.75, z: -14.85, y: .625, height: .52, aspect: 467 / 226 },
   tower: { label: '使用回声塔的望远镜', image: 'scope', x: 1.5, z: -27.12, y: .875, height: 1.05, aspect: 452 / 389 },
   flag: { label: '看姑妈打旗语', image: 'flag', x: 2.55, z: -39.7, y: 1.28, height: .81, aspect: 360 / 441 },
-  winch: { label: '查看救援绞盘', image: 'winch', x: 2.55, z: -47, y: .155, height: 1.1, aspect: 478 / 355 },
+  winch: { label: '查看救援绞盘', image: 'winch', x: 2.55, z: -47, y: .155, height: 1.1, aspect: 520 / 386 },
 };
 
 export const chapters = [

@@ -14,9 +14,9 @@ import { markLessonComplete } from '../shared/lesson-progress.js';
 import { createHelperPlayback } from '../shared/helper-playback.js';
 import { playLessonComic } from '../shared/comic.js?v=comic-score';
 import { createRadio } from './radio.js';
-import { rescueActivity } from './activities.js?v=workshop-crates';
-import { art, chapters, ending, objects, opening, title, tutorial } from './story.js?v=anchored-props';
-import { buildTheatre, checkpoints, start } from './world.js?v=anchored-props';
+import { rescueActivity } from './activities.js?v=winch-crank';
+import { art, chapters, ending, objects, opening, title, tutorial } from './story.js?v=winch-crank';
+import { buildTheatre, checkpoints, start } from './world.js?v=winch-crank';
 import { recordedGuides, storyRecordingFor } from './recordings.js';
 
 const $ = (id) => document.getElementById(id);

@@ -1,5 +1,5 @@
 import { createHintPortal } from '../shared/hint-portal.js';
-import { art, objects } from './story.js?v=anchored-props';
+import { art, objects, winchRig } from './story.js?v=winch-crank';
 
 export const start = { x: 0, z: 4.7, pitch: -.12 };
 export const checkpoints = [
@@ -217,8 +217,18 @@ export function buildTheatre(THREE, spawn = start) {
   const shadowInk = new THREE.MeshBasicMaterial({
     map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false,
   });
+  let crank;
   const targets = new Map(Object.entries(objects).map(([id, data]) => {
-    const object = image(data.image, data.x, data.y, data.z, data.height, data.aspect);
+    const object = image(id === 'winch' ? 'winch-frame' : data.image, data.x, data.y, data.z, data.height, data.aspect);
+    if (id === 'winch') {
+      const width = data.height * data.aspect;
+      const axle = new THREE.Group();
+      axle.position.set(width * (winchRig.axleX - .5), data.height * (.5 - winchRig.axleY), .014);
+      axle.scale.x = winchRig.projection;
+      object.add(axle);
+      const diameter = width * winchRig.diameter;
+      crank = image('winch-crank', 0, -diameter / 2, 0, diameter, 1, axle);
+    }
     if (id !== 'flag' && id !== 'crew') {
       const shadow = new THREE.Mesh(new THREE.PlaneGeometry(data.height * data.aspect, .36), shadowInk);
       shadow.rotation.x = -Math.PI / 2;
@@ -258,6 +268,7 @@ export function buildTheatre(THREE, spawn = start) {
       falls.rotation.x = Math.sin(clock * .8) * .012;
     }
     const rescue = state.rescue ?? 0;
+    crank.rotation.z = -rescue * winchRig.strokes * winchRig.turnsPerStroke * Math.PI * 2;
     const desired = rescue > 0 ? -47 + rescue * 4 : basePositions[Math.min(5, index)];
     const blend = state.reducedMotion ? 1 : 1 - Math.exp(-dt * 2.9);
     theatreZ += (desired - theatreZ) * blend;

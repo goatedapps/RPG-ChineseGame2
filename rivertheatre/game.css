@@ -136,18 +136,18 @@
 .rescue-throw { position: relative; display: grid; place-items: center; }
 .rescue-boat { height: min(28dvh, 13rem); max-width: 100%; object-fit: contain; }
 .rescue-pennant { position: absolute; left: 8%; top: 8%; height: 42%; transform: scaleX(-1) rotate(-14deg); filter: drop-shadow(0 1px 6px #160d09); }
-.rescue-winch { position: relative; width: min(72%, 19rem); margin: auto; }
+.rescue-winch { position: relative; width: min(88%, 23rem, 65dvh); margin: auto; }
 .rescue-winch-image { display: block; width: 100%; }
 .rescue-winch-control {
-  position: absolute; top: 25%; right: 4%; width: 30%; aspect-ratio: 1;
-  border: 3px solid #e8c08572; border-radius: 50%; background: #361d130d;
-  transform: rotate(var(--turn, 0deg)); transition: transform .22s ease-out;
+  position: absolute; left: var(--winch-axle-x); top: var(--winch-axle-y);
+  width: var(--winch-diameter); aspect-ratio: 1; border: 0; padding: 0;
+  border-radius: 50%; background: none; opacity: 1;
+  transform: translate(-50%, -50%) scaleX(var(--winch-projection));
 }
-.rescue-winch-control::before {
-  content: ''; position: absolute; width: .45rem; aspect-ratio: 1; left: 8%; top: 20%;
-  background: #ffda98; border-radius: 50%;
-}
-.rescue-winch-control.golden { border-color: #ffe5a8; box-shadow: 0 0 1.3rem #ffbb69; }
+.rescue-winch-control:disabled { opacity: 1; }
+.rescue-winch-control[aria-busy="true"] { cursor: progress; }
+.rescue-winch-crank { display: block; width: 100%; pointer-events: none; }
+.rescue-winch-control.golden .rescue-winch-crank { filter: drop-shadow(0 0 .48rem #ffcc76); }
 #app:has(#radio:not([hidden])) .touch-instruction {
   position: absolute; bottom: max(5.5rem, calc(env(safe-area-inset-bottom) + 4.8rem)); right: .85rem;
   margin: 0; white-space: nowrap;
@@ -157,5 +157,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .rescue-radio[data-unread="true"] { animation: none; }
-  .brass-wheel::before, .rescue-winch-control { transition: none; }
+  .brass-wheel::before { transition: none; }
 }
